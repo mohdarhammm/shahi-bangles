@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Track your order – Shahi Bangles</title><meta name="description" content="Check the status of your Shahi Bangles online order."><link rel="stylesheet" href="assets/css/style.css"><link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body><main class="wrap" style="max-width:480px;padding:40px 16px"><p><a class="tl" href="index.html">← Shahi Bangles</a></p><h1>Track your order</h1>
+<p><input id="id" placeholder="Order number (order_…)" aria-label="Order number" style="width:100%;padding:12px"></p>
+<p><input id="ph" type="tel" placeholder="Mobile number" aria-label="Mobile number" style="width:100%;padding:12px"></p>
+<button class="btn" id="go">Check status</button><p id="out" role="status"></p></main>
+<script>
+go.onclick=async()=>{out.textContent='Checking…';try{const r=await fetch('/api/track',{method:'POST',body:JSON.stringify({id:id.value.trim(),phone:ph.value})}),j=await r.json();
+out.textContent=r.ok?`Order: ${j.status}. Payment: ${j.payment}.${j.tracking?' Tracking: '+j.tracking:''}`:j.error}catch(e){out.textContent='Could not check now. Please try again.'}};
+</script></body></html>

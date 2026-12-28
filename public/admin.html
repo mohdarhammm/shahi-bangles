@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{font:16px/1.5 system-ui,sans-serif;background:#faf7f1;color:#0f0d0a;max-width:720px;margin:0 auto;padding:16px}
+h1{font:400 28px Georgia,serif;border-bottom:1px solid #b8923a;padding-bottom:10px}
+input,button,select{font:inherit;min-height:44px;padding:8px 12px;border:1px solid #c9bfa8;background:#fff;color:inherit;max-width:100%}
+button{cursor:pointer;border-color:#0f0d0a}
+#login{display:flex;flex-wrap:wrap;gap:8px}#login input{flex:1;min-width:200px}
+#login button,nav button[aria-pressed=true]{background:#0f0d0a;color:#faf7f1}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+article{background:#fff;border:1px solid #e5dcc8;padding:14px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+article a{color:#7a1f2b;font-weight:600;display:inline-block;padding:10px 0}
+#msg{color:#7a1f2b}
+</style><link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head><body>
+<h1>Shahi Bangles Admin</h1>
+<form id="login"><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" required><button>Open</button></form>
+<nav id="tabs" hidden><button data-v="orders">Orders</button><button data-v="reviews">Reviews</button><button data-v="enquiries">Wholesale enquiries</button><button id="out">Log out</button></nav>
+<p id="msg" role="status"></p><div id="list"></div>
+<script>
+const api=(o={},v='')=>fetch('/api/admin'+v,{...o,headers:{'x-admin-password':pw.value}}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error);return j});
+const post=b=>api({method:'POST',body:JSON.stringify(b)});
+const date=d=>new Date(d).toLocaleString('en-IN');
+function orderCard(o){const a=document.createElement('article'),s=document.createElement('select');
+a.textContent=`${o.payment.toUpperCase()} · ₹${o.total} · ${date(o.created)}\n${o.id}\n${o.name}, ${o.phone}\n${o.address}\n\n${o.items.map(i=>`${i.qty} x ${i.name} [${i.k}], ${i.bangles} bangles, size ${i.size}`).join('\n')}\n\nStatus: `;
+for(const v of ['new','packed','shipped','delivered','cancelled'])s.add(new Option(v,v,false,v===o.status));
+const t=document.createElement('input'),b=document.createElement('button'),w=document.createElement('a');
+t.placeholder='Courier and tracking number';t.value=o.tracking||'';b.textContent='Save';w.textContent='Send update on WhatsApp';w.target='_blank';w.rel='noopener';
+const link=()=>w.href=`https://wa.me/91${o.phone}?text=`+encodeURIComponent(`Hello ${o.name}, your Shahi Bangles order ${o.id} is now: ${s.value}.${t.value?' Tracking: '+t.value+'.':''} Check it here: ${location.origin}/track.html`);
+s.onchange=t.oninput=link;link();
+b.onclick=()=>post({id:o.id,status:s.value,tracking:t.value}).then(()=>{b.textContent='Saved';setTimeout(()=>b.textContent='Save',1500)}).catch(e=>alert(e.message));
+a.append(s,'\n',t,' ',b,'\n',w);return a}
+function reviewCard(r,reload){const a=document.createElement('article');
+a.textContent=`${r.approved?'SHOWN':'WAITING'} · ${'★'.repeat(r.rating)} · ${r.key.split('_')[0]} · ${date(r.created)}\n${r.name}\n${r.text}\n`;
+const ok=document.createElement('button'),no=document.createElement('button');ok.textContent='Show on site';no.textContent='Delete';ok.hidden=r.approved;
+ok.onclick=()=>post({type:'review',key:r.key,approve:true}).then(reload).catch(e=>alert(e.message));
+no.onclick=()=>confirm('Delete this review?')&&post({type:'review',key:r.key,approve:false}).then(reload).catch(e=>alert(e.message));
+a.append(ok,' ',no);return a}
+function enqCard(e){const a=document.createElement('article'),w=document.createElement('a');
+a.textContent=`${date(e.created)}\n${e.shop}\n${e.name}, ${e.phone}, ${e.city}\n\n${e.need}\n`;
+w.textContent='Reply on WhatsApp';w.target='_blank';w.rel='noopener';w.href=`https://wa.me/91${e.phone}?text=`+encodeURIComponent(`Hello ${e.name}, thank you for your wholesale enquiry to Shahi Bangles.`);a.append(w);return a}
+let view;
+async function show(v){view=v;msg.textContent='Loading…';list.textContent='';
+try{const all=await api({},'?view='+v);if(view!==v)return;
+login.hidden=true;tabs.hidden=false;msg.textContent=all.length?'':'Nothing here yet.';
+tabs.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+list.textContent='';for(const x of all)list.append(v==='orders'?orderCard(x):v==='reviews'?reviewCard(x,()=>show(v)):enqCard(x))}
+catch(e){msg.textContent=e instanceof SyntaxError?'The admin server is not running. Deploy the site with the Netlify command in SETUP-PAYMENTS.txt.':e.message}}
+login.onsubmit=e=>{e.preventDefault();show('orders')};
+tabs.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
+out.onclick=()=>location.reload();
+</script></body></html>

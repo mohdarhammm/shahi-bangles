@@ -1,0 +1,28 @@
+ONLINE PAYMENT AND ORDERS (Netlify + Razorpay)
+1. Make a Razorpay account. Start with TEST mode keys.
+2. In this folder run:  npm install   then   npx netlify-cli deploy --prod
+   (Dragging the folder onto Netlify will NOT run the payment code.)
+3. Netlify > Site configuration > Environment variables, add:
+   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET
+   DELIVERY_FEE   (rupees, 0 for free delivery)
+   ADMIN_PASSWORD (long, and not used anywhere else)
+   RAZORPAY_WEBHOOK_SECRET (any long random text)
+   Then deploy again.
+4. Razorpay > Webhooks: URL https://YOUR-SITE/api/webhook, event order.paid, same secret.
+5. Orders: https://YOUR-SITE/admin.html
+6. Place test orders. Then switch to LIVE keys (and add the webhook in live mode).
+
+Domain script: cd public && python3 ../set_domain.py https://yourdomain.com
+
+ORDER ALERTS (email)
+Make a free account at resend.com using your own email, then add in Netlify:
+  RESEND_API_KEY   and   ALERT_EMAIL (the same email as your Resend account)
+Deploy again and place a test order. Check spam too.
+To send to a different email, verify your domain in Resend and set ALERT_FROM.
+
+REVIEWS, ENQUIRIES AND POLICIES
+- Reviews: only customers with a PAID order can write one (order number + mobile + design).
+  You approve each review at /admin.html > Reviews before it shows on the site.
+- Wholesale enquiries arrive by email (if alerts are set up) and at /admin.html > Wholesale enquiries.
+- shipping.html, returns.html, privacy.html and terms.html are drafts. Read each one and change
+  anything that is not how you really work (delivery time, return rules) before going live.

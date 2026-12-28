@@ -1,0 +1,4 @@
+# All search engines and AI search tools may read the site
+User-agent: *
+Allow: /
+Disallow: /api/
